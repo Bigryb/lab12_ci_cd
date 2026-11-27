@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  web:
+    image: lab12-flask:1.0
+
+    environment:
+      APP_COLOR: blue
+
+    networks:
+      - lab12_network
+
+    deploy:
+      replicas: 2
+
+      labels:
+        - "traefik.enable=true"
+
+        - "traefik.http.routers.blue.rule=Host(`localhost`)"
+        - "traefik.http.routers.blue.entrypoints=web"
+        - "traefik.http.routers.blue.priority=100"
+        - "traefik.http.routers.blue.service=blue-service"
+
+        - "traefik.http.routers.blue-preview.rule=Host(`blue.localhost`)"
+        - "traefik.http.routers.blue-preview.entrypoints=web"
+        - "traefik.http.routers.blue-preview.service=blue-service"
+
+        - "traefik.http.services.blue-service.loadbalancer.server.port=5000"
+
+networks:
+  lab12_network:
+    external: true
